@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        .entry {
+            border: 2px solid black;
+            padding: 20px;
+            margin: 20px;
+
+        }
+
+        .show {
+            border: 2px solid blue;
+            padding: 20px;
+            margin: 20px;
+        }
+        ul {
+            list-style-type: none;
+            padding: 0;
+        }
+        li {
+            background: #f4f4f4;
+            margin: 5px 0;
+            padding: 10px;
+            border: 1px solid #ddd;
+        }
+        .entry h1 {
+            text-align: center;
+        }
+        #btn {
+            display: block;
+            margin: 10px auto;
+            padding: 10px 20px;
+            font-size: 16px;
+   color: #ddd;
+            background-color: #ff0000;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+        #btn:hover {
+            background-color: #cc0000;
+        }
+
+
+
+
+.item-entry {
+    font-weight: bold;
+    color: #333;
+    padding: 10px;
+    border-bottom: 1px solid #ccc;
+    margin-bottom: 5px;
+
+}
+.buybtn {
+    margin-left: 20px;
+    padding: 5px 10px;
+    background-color: #ff0000;
+    color: white;
+    border: none;
+    border-radius: 3px;
+    cursor: pointer;
+}
+.buybtn:hover {
+    background-color: #218838;
+}
+
+    </style>
+</head>
+
+<body>
+    <div class="entry">
+        <h1>This is a Local shop manage App</h1>
+        <form action="#">
+            <label for="item">Item Name:</label>
+            <input type="text" id="item" name="item" required>
+            <br><br>
+            <label for="description">Description</label>
+            <input type="text" id="description" name="description" required>
+            <br><br>
+            <label for="quantity">Quantity:</label>
+            <input type="number" id="quantity" name="quantity" required>
+            <br><br>
+            <label for="price">Price:</label>
+            <input type="number" id="price" name="price" step="0.01" required>
+            <br><br>
+            <input type="submit" id="btn" value="Add Item">
+        </form>
+    </div>
+    <div class="show">
+        <ul>
+
+        </ul>
+    </div>
+
+    <script>
+        const form = document.querySelector('form');
+        const itemList = document.querySelector('.show ul');
+
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+
+            const itemName = document.getElementById('item').value;
+            const description = document.getElementById('description').value;
+            const quantity = document.getElementById('quantity').value;
+            const price = document.getElementById('price').value;
+         
+            try {
+                const res =  await fetch("http://localhost:3000/addproduct", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        itemName,
+                        description,
+                        quantity,
+                        price
+                    })
+                })
+                console.log(res);
+                if (res.ok) {
+                    displayItems();
+                }
+            }
+            catch (err) {
+                console.log(err);
+            }
+            form.reset();
+          
+        });
+
+        async function displayItems() {
+            itemList.innerHTML = '';
+            try {
+                const res = await fetch("http://localhost:3000/products");
+                const data = await res.json();
+                data.forEach(item => {
+                    const li = document.createElement('li');
+                    li.classList="item-entry"
+                    li.innerHTML = `Item: ${item.itemName}, Description: ${item.description}, Quantity: ${item.quantity}, Price: ${item.price} ,
+                   <button class="buybtn" onclick="buybtn('${item.itemName}')">Buy</button>
+` ;
+
+                    
+                    itemList.appendChild(li);
+
+                    
+                });
+            } catch (err) {
+                console.log(err);
+            }
+        }
+        displayItems();
+
+     async function buybtn(name) {
+  console.log("Buy button clicked for:", name);
+  const quantity =parseInt(prompt("Enter quantity to buy for " + name + ":"));
+  
+  if (quantity !== null ) {
+    alert("You bought " + quantity + " of " + name);
+    // Optionally send this info to backend:
+    // await fetch(`http://localhost:3000/buy/${name}`, {
+    //   method: "PUT",
+    //   headers: { "Content-Type": "application/json" },
+    //   body: JSON.stringify({ quantity })
+    // });
+  } else {
+    alert("Purchase cancelled.");
+  }
+}
+
+    </script>
+</body>
+
+</html>
